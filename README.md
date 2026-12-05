@@ -151,14 +151,7 @@ continuam funcionando (PWA).
 │   │   └── dashboard/          # clima, anomalias, estações
 │   ├── tools/                  # ETL em Python (01..10) e testes em Node
 │   └── GUIA_REGRESSAO_SIMBOLICA_DATAFORGE.md
-├── paper/                      # o artigo no formato AJCEAM
-│   ├── ajceam-paper.tex        # fonte LaTeX reconstruída (27 equações, 3 tabelas, 9 figuras)
-│   ├── ajceam-paper.pdf        # PDF compilado
-│   ├── ajceam-paper-revisores.pdf  # PDF original que existia antes (versão para revisores)
-│   ├── References.bib          # 93 referências
-│   ├── ajceam-class.cls, IEEETran.bst, ajceam_logo.pdf
-│   ├── figuras/                # figuras 1–9 extraídas em vetor/PNG
-│   └── modelo/                 # modelo oficial da revista, como recebido
+
 └── docs/prints/                # prints usados neste README
 ```
 
