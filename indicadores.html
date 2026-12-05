@@ -1,0 +1,1530 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema Fogo — Indicadores e Fontes</title>
+<style>
+:root{
+  --bg:#080b14; --bg2:#0d1424; --card:#111a2e; --card2:#0e1626;
+  --line:#1e2b46; --line2:#26365a;
+  --txt:#e7ecf6; --mut:#93a0bf; --mut2:#6c7a9a;
+  --acc:#4ea8ff; --acc2:#7cc4ff; --ok:#3fb950; --warn:#ff9f1c; --bad:#ff5a5f; --mid:#d2a8ff;
+  --math:#a5d6ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;background:radial-gradient(1200px 700px at 20% -10%,#12203c 0%,var(--bg) 55%) fixed;color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;padding:40px 64px;display:none;flex-direction:column;overflow-y:auto}
+.slide.on{display:flex}
+
+.slide-head{display:flex;align-items:center;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.slide-num{font-size:14px;color:var(--mut2);font-variant-numeric:tabular-nums;letter-spacing:.6px;font-weight:600}
+.slide h1{margin:0;font-size:34px;line-height:1.2;letter-spacing:-.4px;font-weight:800}
+.badge{font-size:13px;padding:6px 12px;border-radius:999px;font-weight:700;letter-spacing:.3px}
+.badge.ok  {background:rgba(63,185,80,.15);  color:var(--ok);  border:1px solid var(--ok)}
+.badge.wa  {background:rgba(255,159,28,.15); color:var(--warn);border:1px solid var(--warn)}
+.badge.mid {background:rgba(210,168,255,.15);color:var(--mid); border:1px solid var(--mid)}
+.badge.bad {background:rgba(255,90,95,.15);  color:var(--bad); border:1px solid var(--bad)}
+.badge.low {background:rgba(147,160,191,.12);color:var(--mut); border:1px solid var(--line2)}
+
+.sub{font-size:16px;color:var(--mut);margin:0 0 22px;line-height:1.6}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;min-height:0}
+.grid2 > .card{min-height:0}
+@media (max-width:920px){.grid2{grid-template-columns:1fr}}
+
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h3{margin:0 0 12px;color:var(--acc2);font-size:13px;text-transform:uppercase;letter-spacing:.7px;font-weight:800}
+.card p, .card li{color:#cfd7ea;font-size:16px;line-height:1.65;margin:8px 0}
+.card ul{margin:8px 0;padding-left:22px}
+.card ul li{margin:5px 0}
+.card .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin:10px 0}
+.card .kv b{color:var(--acc2);font-weight:600}
+.card .kv span{color:#cfd7ea}
+.card code{background:#0a1020;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:14px;color:#a5d6ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* ---------- MATH ---------- */
+.eq{
+  display:block;
+  background:linear-gradient(180deg,#0a1020,#0c1424);
+  border:1px solid var(--line2);
+  border-radius:10px;
+  padding:18px 24px;
+  margin:14px 0;
+  font-family:'Cambria Math','Latin Modern Math','STIX Two Math','Times New Roman',Georgia,serif;
+  font-size:20px;
+  line-height:2;
+  color:#e7ecf6;
+  overflow-x:auto;
+  text-align:center;
+  letter-spacing:.2px;
+}
+.eq em{font-style:italic;color:var(--math);font-weight:500}
+.eq strong{color:#fff;font-weight:600}
+.eq sub, .eq sup{font-size:0.7em;color:#93a0bf;font-style:normal;line-height:0}
+.eq .op{color:#6c7a9a;padding:0 6px;font-weight:400}
+.eq .frac{
+  display:inline-flex;flex-direction:column;vertical-align:middle;
+  text-align:center;margin:0 8px;line-height:1.35;
+}
+.eq .frac > span{padding:3px 10px}
+.eq .frac > span:first-child{border-bottom:1.5px solid #93a0bf}
+.eq .label{
+  display:block;font-size:12px;color:var(--mut2);
+  font-family:Inter,sans-serif;font-style:normal;
+  text-align:left;margin-bottom:10px;
+  text-transform:uppercase;letter-spacing:.6px;font-weight:800;
+}
+.eq.multiline{text-align:left;line-height:1.9}
+.eq.multiline .line{display:block;margin:6px 0}
+
+.slide-foot{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:920px){.slide-foot{grid-template-columns:1fr}}
+.slide-foot > div h4{margin:0 0 8px;color:var(--mut2);font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:800}
+.slide-foot a{display:inline-block;color:var(--acc);text-decoration:none;padding:7px 13px;border:1px solid var(--line2);border-radius:8px;font-size:14px;margin:4px 6px 4px 0;transition:.15s;font-weight:500}
+.slide-foot a:hover{background:rgba(78,168,255,.1);border-color:var(--acc);color:#fff}
+.slide-foot a .ext{opacity:.55;margin-left:3px}
+.slide-foot a.loc{border-color:rgba(63,185,80,.35);color:#9ae6a6}
+.slide-foot a.loc:hover{background:rgba(63,185,80,.1);border-color:var(--ok);color:#fff}
+
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--acc),var(--mid));width:0;transition:width .22s;z-index:100}
+.nav{position:fixed;bottom:20px;right:22px;display:flex;gap:8px;z-index:100}
+.nav button{background:var(--card);border:1px solid var(--line2);color:var(--txt);border-radius:8px;padding:10px 16px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;transition:.15s}
+.nav button:hover{background:#1c2740;border-color:var(--acc)}
+.nav button:disabled{opacity:.35;cursor:not-allowed}
+.nav .count{background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;font-weight:600}
+
+.hint{position:fixed;bottom:24px;left:24px;font-size:13px;color:var(--mut2);z-index:100}
+.hint kbd{background:var(--card);border:1px solid var(--line2);border-radius:4px;padding:2px 8px;font-size:12px;font-family:ui-monospace,monospace}
+
+.cover{padding:0 80px;justify-content:center;align-items:flex-start;gap:10px;height:100%}
+.cover .tag{font-size:13px;color:var(--mut2);letter-spacing:2.4px;text-transform:uppercase;font-weight:800}
+.cover h1{font-size:58px;letter-spacing:-1.8px;margin:0;background:linear-gradient(90deg,#fff,#9ed1ff 60%,#d2a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p{font-size:18px;color:var(--mut);max-width:820px;margin:14px 0 0;line-height:1.65}
+.cover .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.cover .stats span{font-size:14px;color:var(--mut);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;background:rgba(17,26,46,.7)}
+.cover .stats b{color:#fff;font-size:16px;margin-right:5px}
+.cover .meta{margin-top:38px;font-size:13px;color:var(--mut2)}
+
+.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:22px 0}
+@media (max-width:920px){.legend{grid-template-columns:1fr 1fr}}
+.legend .row{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.legend .row h4{margin:0 0 6px;font-size:14.5px}
+.legend .row small{color:var(--mut);font-size:13px;line-height:1.45;display:block}
+.legend .swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:middle}
+
+.toc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media (max-width:920px){.toc{grid-template-columns:1fr 1fr}}
+.toc a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:8px;color:#dbe4f5;text-decoration:none;font-size:14.5px;background:var(--card2);transition:.15s}
+.toc a:hover{border-color:var(--acc);background:#152039;color:#fff}
+.toc a small{color:var(--mut2);font-size:12.5px;display:block;margin-top:3px}
+.toc a b{color:var(--acc2)}
+
+.full-sources{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+@media (max-width:920px){.full-sources{grid-template-columns:1fr}}
+.full-sources .src{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.full-sources .src h4{margin:0 0 6px;color:#fff;font-size:15.5px}
+.full-sources .src small{color:var(--mut);font-size:13.5px;display:block;margin-bottom:10px;line-height:1.5}
+.full-sources .src a{margin-right:6px;margin-top:4px;display:inline-block;color:var(--acc);text-decoration:none;padding:6px 11px;border:1px solid var(--line2);border-radius:8px;font-size:13px}
+.full-sources .src a.loc{border-color:rgba(63,185,80,.35);color:#9ae6a6}
+</style>
+</head>
+<body>
+
+<div class="progress" id="prog"></div>
+
+<div class="deck" id="deck">
+
+<!-- 1 - CAPA -->
+<section class="slide cover on">
+  <div class="tag">Sistema Fogo · Amazônia</div>
+  <h1>Indicadores, Modelos e Fontes</h1>
+  <p>Documentação auditável de cada indicador usado pelo simulador. Para cada modelo: o que é, como é calculado, quais são as variáveis e os limiares, e onde baixar os dados (arquivo local + fonte original).</p>
+  <div class="stats">
+    <span><b>22</b> indicadores</span>
+    <span><b>51</b> localidades</span>
+    <span><b>1608</b> espécies</span>
+    <span><b>45</b> equações de chuva</span>
+    <span><b>0</b> equações matematicamente inovadoras</span>
+  </div>
+  <div class="meta">Use ← → ou espaço para navegar · Home / End para extremos</div>
+</section>
+
+<!-- 2 - LEGENDA + ÍNDICE -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">02 / 27</div>
+    <h1>Legenda de confiança e índice</h1>
+  </div>
+  <p class="sub">A confiança é o R² de validação cruzada do modelo (5-fold) ou o intervalo de validade do prior. Abaixo de 70% deve ser lido como ordem de grandeza, não como previsão.</p>
+
+  <div class="legend">
+    <div class="row"><h4><span class="swatch" style="background:var(--ok)"></span>ALTA</h4><small>&gt; 85% · validado por literatura e CV</small></div>
+    <div class="row"><h4><span class="swatch" style="background:var(--warn)"></span>MÉDIA-ALTA</h4><small>70 – 85% · R² CV alto ou validado externamente</small></div>
+    <div class="row"><h4><span class="swatch" style="background:var(--mid)"></span>MÉDIA</h4><small>55 – 70% · mecanístico com validação parcial</small></div>
+    <div class="row"><h4><span class="swatch" style="background:var(--bad)"></span>MÉDIA-BAIXA</h4><small>40 – 55% · prior cross-taxon, extrapolação</small></div>
+    <div class="row"><h4><span class="swatch" style="background:var(--mut2)"></span>BAIXA</h4><small>&lt; 40% · descritivo, não entra no cálculo</small></div>
+  </div>
+
+  <div class="toc">
+    <a href="#3"><b>A1</b> Respiração (BMR)<small>R² CV 0.921</small></a>
+    <a href="#4"><b>A2</b> Ninhada<small>R² CV 0.546</small></a>
+    <a href="#5"><b>A3</b> Densidade<small>R² CV 0.803</small></a>
+    <a href="#6"><b>A4</b> Longevidade<small>R² CV 0.646</small></a>
+    <a href="#7"><b>A5</b> Maturidade<small>R² CV 0.713</small></a>
+    <a href="#8"><b>A6</b> IBI (intervalo entre partos)<small>R² CV 0.724</small></a>
+    <a href="#9"><b>A7</b> Dispersão natal<small>R² CV 0.334</small></a>
+    <a href="#10"><b>A8</b> FID v2 (fuga de aves)<small>R² CV 0.435</small></a>
+    <a href="#11"><b>F1</b> Área queimada<small>R² CV 0.894</small></a>
+    <a href="#12"><b>F2</b> Severidade<small>R² CV 0.635</small></a>
+    <a href="#13"><b>F3</b> Área por UF<small>R² UF-CV 0.692</small></a>
+    <a href="#14"><b>F4</b> Espalhamento (ROS)<small>R² CV 0.848</small></a>
+    <a href="#15"><b>M1</b> Dispersão Santini 2013<small>CV ~0.50</small></a>
+    <a href="#16"><b>M2</b> Mortalidade plantas (FTM)<small>AUC 0.842</small></a>
+    <a href="#17"><b>M3</b> Chuva v5<small>R² mm 0.363 · AUC 0.896</small></a>
+    <a href="#18"><b>M4</b> Fumaça<small>prior</small></a>
+    <a href="#19"><b>M5</b> Escape combinado<small>validado Jolly 2021</small></a>
+    <a href="#20"><b>M6</b> Holling II<small>validado Wright 2009</small></a>
+    <a href="#21"><b>M7</b> Beverton-Holt<small>mecanístico</small></a>
+    <a href="#22"><b>M8</b> Markov de sucessão<small>mecanístico</small></a>
+    <a href="#23"><b>M9</b> IPM<small>validado 97% persistência</small></a>
+    <a href="#24"><b>M10</b> Estresse climático<small>mecanístico</small></a>
+    <a href="#25"><b>M11</b> K efetivo<small>mecanístico</small></a>
+    <a href="#26">Fontes de dados<small>download local + link original</small></a>
+    <a href="#27">Final<small>limitações</small></a>
+  </div>
+</section>
+
+<!-- 3 - BMR -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">03 / 27</div>
+    <h1>Respiração (BMR)</h1>
+    <span class="badge ok">🟢 ALTA · R² CV 0.921</span>
+  </div>
+  <p class="sub">Energia consumida em repouso. Base para calcular quanta presa um predador precisa por dia.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo principal</h3>
+      <div class="eq">
+        ln(<em>BMR</em><sub>kJ/dia</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <em>β</em> · ln(<em>M</em><sub>kg</sub>)
+      </div>
+      <p>Regressão log-log linear — equivalente à lei de Kleiber.</p>
+      <h3>Fallback (não-mamíferos)</h3>
+      <div class="eq">
+        <em>BMR</em> <span class="op">=</span> <em>e</em><sup>4.5 + 0.70 · ln <em>M</em></sup>
+      </div>
+      <div class="kv">
+        <b>Alvo</b><span>BMR (kJ/dia)</span>
+        <b>Feature</b><span>Massa (kg)</span>
+        <b>n (treino)</b><span>573 espécies de mamíferos</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares e variáveis</h3>
+      <ul>
+        <li><b>Expoente esperado</b>: 0.75 (Kleiber 1932) · faixa [0.66, 0.86]</li>
+        <li><b>Expoente ajustado</b>: dentro da faixa (IN_RANGE)</li>
+        <li><b>Fonte dos traços</b>: PanTHERIA (valor bruto) → modelo ajustado</li>
+        <li><b>Fallback</b>: alometria de classe quando PanTHERIA não cobre a espécie</li>
+      </ul>
+      <h3>Uso no sistema</h3>
+      <p>Entra em <code>hollingFor()</code> para estimar presas por predador; entra em <code>growthRateFor()</code> como custo metabólico.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA 1.0 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.3733/hilg.v06n11p315" target="_blank" rel="noopener">Kleiber 1932 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 4 - NINHADA -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">04 / 27</div>
+    <h1>Ninhada (recrutamento)</h1>
+    <span class="badge mid">🟠 MÉDIA · R² CV 0.546</span>
+  </div>
+  <p class="sub">Filhotes viáveis por ano — não a desova bruta. Anfíbios botam 5000 ovos mas chegam ~2 juvenis.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo (mamíferos)</h3>
+      <div class="eq">
+        ln(<em>ninhada</em>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <p>Features: ln_mass, diet_breadth, ln_home, ln_group_size, ln_gr_area, ln_dens_n, ln_long, ln_mat, ln_ibi, ln_neo, ln_wean, ln_gestation, ln_litters_year, ln_disp_age, precip, temp, aet, pet + termos quadráticos + 3 interações.</p>
+      <h3>Fallback (não-mamíferos)</h3>
+      <div class="eq multiline">
+        <span class="line">Aves passeriformes: max(1, min(8, 3 · <em>M</em><sup>−0.10</sup>))</span>
+        <span class="line">Aves galiformes: max(3, 8 · <em>M</em><sup>−0.10</sup>)</span>
+        <span class="line">Psitacídeos / rapinantes: 2 (fixo)</span>
+        <span class="line">Squamata: 6 · <em>M</em><sup>−0.15</sup>, cap 30</span>
+        <span class="line">Anfíbios: 500 · <em>M</em><sup>−0.20</sup>, cap 5000</span>
+        <span class="line">Répteis outros: 5 · <em>M</em><sup>−0.10</sup>, cap 30</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Cap absoluto</b>: 5000 (anfíbios), 100 (répteis), 12 (mamíferos/aves)</li>
+        <li><b>Exibição</b>: capado em 50 para comparar com mamíferos</li>
+        <li><b>Expoente esperado (ninhada~massa)</b>: −0.15 (Millar 1977 / Blueweiss 1978)</li>
+        <li><b>Expoente ajustado</b>: +0.03 (fora da faixa, motivo documentado em relatório)</li>
+      </ul>
+      <h3>Limitação conhecida</h3>
+      <p>O expoente não bate com a literatura para mamíferos. Isso indica que o PanTHERIA mistura grupos com estratégias reprodutivas muito distintas. O modelo ainda é o melhor preditor disponível para estes dados.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA 1.0 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.2307/2407759" target="_blank" rel="noopener">Millar 1977 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1007/BF00344996" target="_blank" rel="noopener">Blueweiss 1978 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 5 - DENSIDADE -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">05 / 27</div>
+    <h1>Densidade</h1>
+    <span class="badge ok">🟢 ALTA · R² CV 0.803</span>
+  </div>
+  <p class="sub">Indivíduos por km². Base para calcular K<sub>0</sub> (capacidade de suporte observada) e biomassa.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        ln(<em>dens</em><sub>ind/km²</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <p>Mesmas features do modelo de ninhada (PanTHERIA completo).</p>
+      <h3>Fallback (não-mamíferos)</h3>
+      <div class="eq">
+        <em>dens</em> <span class="op">=</span> 45 · <em>M</em><sup>−0.55</sup>, cap [0.05, 400]
+      </div>
+      <div class="kv">
+        <b>n</b><span>415 espécies</span>
+        <b>Expoente esperado</b><span>−0.75 (Damuth 1981)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Cap inferior</b>: 0.05 ind/km² (top predators)</li>
+        <li><b>Cap superior</b>: 400 ind/km² (pequenos roedores)</li>
+        <li><b>Expoente ajustado</b>: dentro da faixa</li>
+        <li><b>Bug corrigido</b>: PanTHERIA grava <code>ln_dens_n</code> em <b>log10</b>, não em ln natural. O <code>amazonia.js</code> usa o modelo ajustado diretamente (não o valor bruto), por isso está correto.</li>
+      </ul>
+      <h3>Uso no sistema</h3>
+      <p>Vira <code>K0</code> em <code>hollingFor()</code>. Define a competição intraespecífica e a pressão de predação.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA 1.0 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1038/290699a0" target="_blank" rel="noopener">Damuth 1981 (Nature) <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 6 - LONGEVIDADE -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">06 / 27</div>
+    <h1>Longevidade</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · R² CV 0.646</span>
+  </div>
+  <p class="sub">Vida máxima em anos. Entra na taxa de sobrevivência anual dentro do IPM.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        ln(<em>long</em><sub>meses</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <p>PanTHERIA grava longevidade em <b>meses</b>. O sistema converte para anos no <code>vitalRate()</code>.</p>
+      <div class="kv">
+        <b>n</b><span>698 espécies</span>
+        <b>Expoente esperado</b><span>0.20 (Speakman 2005)</span>
+        <b>Expoente ajustado</b><span>0.147 (IN_RANGE)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Piso</b>: 0.5 ano (senão a taxa de sobrevivência explode)</li>
+        <li><b>Faixa biológica</b>: 1–3a (roedores) a 15–30a (morcegos, primatas)</li>
+        <li><b>Prior por ordem</b>: se a previsão cair fora de [p05, p95] da ordem, usa mediana observada</li>
+      </ul>
+      <h3>Uso</h3>
+      <p>Taxa de sobrevivência em cada classe de tamanho no IPM:</p>
+      <div class="eq">
+        <em>s</em><sub><em>i</em></sub> <span class="op">=</span> <em>e</em><sup>−1 / (<em>long</em> · (0.4 + 0.6 · <em>z</em>))</sup>
+      </div>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA 1.0 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1242/jeb.01556" target="_blank" rel="noopener">Speakman 2005 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 7 - MATURIDADE -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">07 / 27</div>
+    <h1>Maturidade</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · R² CV 0.713</span>
+  </div>
+  <p class="sub">Idade da primeira reprodução (dias no PanTHERIA). Define quando o IPM libera o indivíduo para reproduzir.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        ln(<em>mat</em><sub>dias</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <div class="kv">
+        <b>n</b><span>684 espécies</span>
+        <b>Expoente esperado</b><span>0.25 (Read &amp; Harvey 1989)</span>
+        <b>Expoente ajustado</b><span>0.245 (IN_RANGE)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Piso</b>: 0.25 ano</li>
+        <li><b>Regra de fastMature</b>: se maturidade ≤ 1.5 ano (≤ 2.0 para VOO), o IPM pula classes intermediárias — sem isso, morcegos iam a extinção por artefato</li>
+        <li><b>Uso</b>: progressão entre classes de tamanho no IPM</li>
+      </ul>
+      <h3>Por que o fastMature existe</h3>
+      <p>Um IPM de 5 classes com reprodução só na última exigia 4 transições até a primeira cria. Espécies que maturam em 1 ano ficavam presas em 4 anos de maturação artificial — artefato do modelo, não da biologia.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA 1.0 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1111/j.1469-7998.1989.tb02584.x" target="_blank" rel="noopener">Read &amp; Harvey 1989 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 8 - IBI -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">08 / 27</div>
+    <h1>IBI — intervalo entre partos</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · R² CV 0.724</span>
+  </div>
+  <p class="sub">Tempo em dias entre duas ninhadas. Define a fecundidade do IPM.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        ln(<em>IBI</em><sub>dias</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <div class="kv">
+        <b>n</b><span>444 espécies</span>
+        <b>Expoente esperado</b><span>0.20 (Read &amp; Harvey 1989)</span>
+        <b>Expoente ajustado</b><span>0.198 (IN_RANGE)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Piso</b>: 0.25 ano</li>
+        <li><b>Fecundidade</b>: <code>f = (offspring/ibi) × foodFactor</code>, cap 8 (12 para VOO)</li>
+        <li><b>Cap em VOO</b>: morcegos pequenos têm ninhada 1 e IBI ~1 ano; cap 8 zerava λ</li>
+      </ul>
+      <h3>Uso</h3>
+      <p>Entra no <code>ipmProject()</code> como taxa de produção de novos filhotes por adulto por ano.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA 1.0 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1111/j.1469-7998.1989.tb02584.x" target="_blank" rel="noopener">Read &amp; Harvey 1989 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 9 - DISPERSÃO NATAL -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">09 / 27</div>
+    <h1>Idade de dispersão (natal)</h1>
+    <span class="badge mid">🟠 MÉDIA · R² CV 0.334</span>
+  </div>
+  <p class="sub">Idade em dias em que o filhote sai do território natal. Separado da distância de dispersão.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        ln(<em>disp_age</em><sub>d</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <div class="kv">
+        <b>n</b><span>131 espécies</span>
+        <b>Expoente esperado</b><span>0.20 (dispersão natal)</span>
+        <b>Expoente ajustado</b><span>0.345 (IN_RANGE)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Faixa</b>: 1 a 3650 dias</li>
+        <li><b>Só mamíferos</b>: dados PanTHERIA</li>
+        <li><b>Não confundir com distância</b>: a idade de dispersão NÃO é a distância máxima. A distância vem de Santini 2013 (slide M1)</li>
+      </ul>
+      <h3>Uso</h3>
+      <p>Mostrado na ficha da espécie como traço informativo; não entra no cálculo de <code>escape</code> nem de <code>K_eff</code>.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA 1.0 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 10 - FID v2 -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">10 / 27</div>
+    <h1>FID v2 — fuga de iniciação</h1>
+    <span class="badge mid">🟠 MÉDIA · R² CV 0.435</span>
+  </div>
+  <p class="sub">Distância em que o animal começa a fugir quando a frente de fogo se aproxima. Combina Bulla et al. 2016 com AVONET 2022.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo (ridge com categóricas)</h3>
+      <div class="eq">
+        ln(<em>FID</em>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · (<em>x</em><sub><em>i</em></sub> − <em>μ</em><sub><em>i</em></sub>) / <em>σ</em><sub><em>i</em></sub> <span class="op">+</span> <span class="op">Σ</span> <em>γ</em><sub><em>cat</em></sub>
+      </div>
+      <p><b>Numéricas</b>: ln_mass, ln_sd, ln_flock, temp, ln_human, altura, mass×flock, sd×mass, temp², av_ln_mass, av_ln_range, av_ln_wing, av_ln_tail, av_ln_tarsus, av_ln_beak, av_HWI, av_HabDens, av_CentLat.</p>
+      <p><b>Categóricas</b>: Habitat, Migration, TrofLev, TrofNiche, Lifestyle, Order_av, Family_av.</p>
+    </div>
+    <div class="card">
+      <h3>FID por classe (fallback)</h3>
+      <div class="eq">
+        <em>FID</em><sub>não-aves</sub> <span class="op">=</span> 20 · <em>M</em><sup>0.20</sup>, cap [3, 500]
+      </div>
+      <p>Base: Stankowich &amp; Blumstein 2005. Onça 80 kg → 48 m (real, medido ~40-50 m).</p>
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Cap</b>: [1, 500] m</li>
+        <li><b>Baseline Bulla</b>: CV 0.365</li>
+        <li><b>v2 com AVONET</b>: CV 0.435 (ganho real, mas pequeno)</li>
+        <li><b>Categóricas</b>: só aves têm AVONET; mamíferos usam prior alométrico</li>
+      </ul>
+      <h3>Validação externa</h3>
+      <p>Usado em <code>escapeFor()</code> calibrado com Jolly et al. 2021: mortalidade direta ~3% em fogo leve, ~7% em severo.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/bulla_fid.txt" download>bulla_fid.txt (bruto)</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://raw.githubusercontent.com/MartinBulla/avian_FID_covid/main/Data/data.txt" target="_blank" rel="noopener">Bulla 2016 (dataset) <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1038/nature20563" target="_blank" rel="noopener">Bulla 2016 (Nature) <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1111/ele.13898" target="_blank" rel="noopener">AVONET <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1098/rspb.2005.3251" target="_blank" rel="noopener">Stankowich 2005 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 11 - ÁREA QUEIMADA -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">11 / 27</div>
+    <h1>Área queimada (bioma)</h1>
+    <span class="badge ok">🟢 ALTA · R² CV 0.894</span>
+  </div>
+  <p class="sub">km² de bioma queimado no mês. Base de toda a previsão de severidade e alocação por mancha.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        ln(1 + <em>área</em><sub>km²</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <h3>Features (24)</h3>
+      <p>chuva_ant_10/30/60/90, api_fim, api_30, dias_secos, spell_seco_max, chuva_fwd_10/20/30, tmax, tmin, tmed, ur, vento_kmh, et0, dias_secos_30, vpd, mes_sin, mes_cos, log_area_lag1.</p>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Saída</b>: clipada em [0, 90000] km²</li>
+        <li><b>Fator por bioma</b>: cerrado ×1.35, transição ×1.18, floresta ×1.0</li>
+      </ul>
+      <h3>Alocação para a mancha</h3>
+      <div class="eq">
+        <em>área<sub>mancha</sub></em> <span class="op">=</span> <em>área</em> · <span class="frac"><span class="num"><em>A<sub>mancha</sub></em></span><span class="den">5 500 000</span></span> · <em>fator<sub>bioma</sub></em> · (0.85 + 0.3 · <em>sevP</em>)
+      </div>
+      <h3>Fonte</h3>
+      <p>INPE AQ1KM — dados de área queimada mensal por bioma.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://terrabrasilis.dpi.inpe.br/queimadas/aq1km/" target="_blank" rel="noopener">INPE AQ1KM <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 12 - SEVERIDADE -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">12 / 27</div>
+    <h1>Severidade</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · R² CV 0.635</span>
+  </div>
+  <p class="sub">Probabilidade de o fogo passar do percentil 75 histórico (queimada severa).</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        <em>sevP</em> <span class="op">=</span> clip(<em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>, 0, 1)
+      </div>
+      <p>Mesmas 24 features do modelo de área queimada.</p>
+      <h3>Regra de corte</h3>
+      <div class="eq">
+        <em>severo</em> <span class="op">=</span> (<em>área</em> ≥ <em>limiar</em>) <span class="op">∨</span> (<em>sevP</em> ≥ 0.8)
+      </div>
+      <p><code>limiar</code> = <code>limiares.area_severo_km2</code> (~17.000 km²).</p>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>sevP</b>: contínuo em [0, 1]</li>
+        <li><b>Corte severo</b>: 0.8 (antes era 0.5, marcava muita coisa)</li>
+        <li><b>Saturação</b>: nos meses de pico (jun-out) satura em 1.0 — biologicamente correto, é quando queima mesmo</li>
+      </ul>
+      <h3>Uso</h3>
+      <p>Entra em <code>firePhysics()</code> (dose de fumaça), em <code>markovFood()</code> (estado inicial pós-fogo) e no cartão "P(severo)".</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://terrabrasilis.dpi.inpe.br/queimadas/aq1km/" target="_blank" rel="noopener">INPE AQ1KM <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 13 - ÁREA POR UF -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">13 / 27</div>
+    <h1>Área por UF (modelo hierárquico)</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · R² UF-CV 0.692</span>
+  </div>
+  <p class="sub">km² queimados por estado. Modelo hierárquico bayesiano com intercepto aleatório por UF.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line">ln(1 + <em>área<sub>UF</sub></em>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub> <span class="op">+</span> <em>u<sub>UF</sub></em></span>
+        <span class="line"><em>u<sub>UF</sub></em> <span class="op">~</span> N(0, <em>σ<sub>u</sub></em><sup>2</sup>)   (efeito aleatório por UF)</span>
+        <span class="line"><em>σ<sub>e</sub></em><sup>2</sup>   (variância residual)</span>
+      </div>
+      <div class="kv">
+        <b>n</b><span>1620 observações UF-mês</span>
+        <b>σ<sub>u</sub></b><span>variabilidade entre UFs</span>
+        <b>σ<sub>e</sub></b><span>variabilidade residual</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Intervalo de confiança</b>: SD = <em>área</em> · (e<sup>√(σ<sub>u</sub>² + σ<sub>e</sub>²)</sup> − 1)</li>
+        <li><b>Clip</b>: [0, 90000] km²</li>
+        <li><b>Fallback</b>: se faltar UF, usa modelo global (área × share_UF)</li>
+      </ul>
+      <h3>Ordem esperada</h3>
+      <p>MT, PA, AM, MA, TO queimam mais; AP, RR, AC queimam menos. O intercepto aleatório reproduz isso.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://terrabrasilis.dpi.inpe.br/queimadas/aq1km/" target="_blank" rel="noopener">INPE AQ1KM <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1017/CBO9780511790942" target="_blank" rel="noopener">Gelman &amp; Hill 2006 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 14 - ROS -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">14 / 27</div>
+    <h1>Espalhamento (ROS)</h1>
+    <span class="badge ok">🟢 ALTA · R² CV 0.848</span>
+  </div>
+  <p class="sub">Velocidade da frente de fogo em m/min. Base para saber quantos dias o fogo leva para chegar na outra mancha.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq">
+        ln(<em>ROS</em><sub>m/min</sub>) <span class="op">=</span> <em>a</em> <span class="op">+</span> <span class="op">Σ</span> <em>β</em><sub><em>i</em></sub> · <em>x</em><sub><em>i</em></sub>
+      </div>
+      <h3>Features (19)</h3>
+      <p>ln_vento1, umidade_frac, ln_carga, ln_prof, ln_sav, declive_tan2, ln_dens, vento_sq, umid_sq, vento_umid, umid_carga, umid_dens, umid_sav, declive_vento, inv_umid, exp_umid, sqrt_vento, carga_dens, umid_cub.</p>
+      <div class="kv">
+        <b>Base</b><span>Rothermel 1972 (linearizada em log)</span>
+        <b>n</b><span>6000 observações</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>ROS</b>: [0.0001, 21] m/min</li>
+        <li><b>km/dia</b>: <code>ROS × 1.44</code> (60 min × 24h / 1000m)</li>
+        <li><b>Vento máximo</b>: 45 km/h (<code>limiares.vento_kmh_max</code>)</li>
+        <li><b>Umidade do combustível</b>: 3 + 0.15·(100 − UR), [5, 30]%</li>
+      </ul>
+      <h3>Uso</h3>
+      <p>Entra em <code>predictSpread()</code>; define dias até o destino, alinhamento, e risco de atingir a mancha vizinha.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.2737/INT-RP-115" target="_blank" rel="noopener">Rothermel 1972 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 15 - SANTINI -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">15 / 27</div>
+    <h1>Dispersão máxima (Santini 2013)</h1>
+    <span class="badge mid">🟠 MÉDIA · CV ~0.50 (mamíferos)</span>
+  </div>
+  <p class="sub">Distância máxima que a espécie pode dispersar. É o "alcance" do kernel de chegada ao destino.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Equações (mamíferos)</h3>
+      <div class="eq multiline">
+        <span class="line">Carnívoro: <em>km</em> <span class="op">=</span> 1.22 · 34.81 · <em>M</em><sup>0.63</sup></span>
+        <span class="line">Corpo + home range: <em>km</em> <span class="op">=</span> 1.13 · 13.11 · <em>M</em><sup>0.34</sup> · <em>home</em><sup>0.27</sup></span>
+        <span class="line">Corpo puro: <em>km</em> <span class="op">=</span> 1.14 · 5.97 · <em>M</em><sup>0.60</sup></span>
+        <span class="line">Mediana BS: <em>km</em> <span class="op">=</span> 10<sup>0.22</sup> · <em>M</em><sup>0.64</sup></span>
+        <span class="line">Mediana HR: <em>km</em> <span class="op">=</span> 10<sup>0.69</sup> · <em>home</em><sup>0.50</sup></span>
+      </div>
+      <p>Fonte: Santini et al. 2013, Tabela 2 e Tabela S4.</p>
+    </div>
+    <div class="card">
+      <h3>Correções e limiares</h3>
+      <ul>
+        <li><b>Morcegos</b>: piso 30 km (senão dava 0.5 km para 15g — Santini mede dispersão natal, não alcance de voo)</li>
+        <li><b>Aves</b>: piso 100 km</li>
+        <li><b>Répteis</b>: piso 5 km</li>
+        <li><b>Anfíbios</b>: piso 2 km</li>
+        <li><b>Teto por MEC</b>: VOO 2000, AQUATICO 2000, CURSORIAL 300, ARBORICOLA 50, REFUGIO 30, LENTO 20</li>
+        <li><b>Por quê o teto</b>: Santini extrapola para onça 692 km e sucuri 106 km; o teto corrige</li>
+      </ul>
+      <h3>Validação</h3>
+      <p>Probes de espécies conhecidas confirmam a faixa: onça 300 km, anta 187 km, tatu 20 km, papagaio 100 km.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.4404/hystrix-24.2-8746" target="_blank" rel="noopener">Santini 2013 (Hystrix) <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 16 - FTM -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">16 / 27</div>
+    <h1>Mortalidade de plantas (FTM)</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · AUC 0.842</span>
+  </div>
+  <p class="sub">Sobrevivência de árvores ao fogo, baseada na USDA Forest Tree Mortality.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>η</em> <span class="op">=</span> <em>b</em><sub>0</sub> <span class="op">+</span> <em>b</em><sub>1</sub> · ln(<em>DBH</em>) <span class="op">+</span> <em>b</em><sub>2</sub> · <em>CVS</em></span>
+        <span class="line"><em>p<sub>morte</sub></em> <span class="op">=</span> <span class="frac"><span class="num">1</span><span class="den">1 + <em>e</em><sup>−η</sup></span></span></span>
+        <span class="line"><em>sobrevive</em> <span class="op">=</span> 1 − <em>p<sub>morte</sub></em></span>
+      </div>
+      <h3>Variáveis</h3>
+      <ul>
+        <li><b>DBH</b>: diâmetro à altura do peito (cm)</li>
+        <li><b>CVS</b>: crown volume scorch — severidade da copa (0–1)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Métricas</h3>
+      <div class="kv">
+        <b>n</b><span>144574 árvores</span>
+        <b>McFadden</b><span>0.266</span>
+        <b>Brier</b><span>0.144</span>
+        <b>AUC</b><span>0.842</span>
+      </div>
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>DBH</b>: mediana 23.65 cm, faixa [11.3, 63.5]</li>
+        <li><b>Fonte do DBH</b>: Yasuni 50-ha (39 espécies têm valor específico); senão mediana global</li>
+        <li><b>Extrapolação</b>: FTM é majoritariamente temperada. Transferência para a Amazônia é prior cross-taxon documentado</li>
+      </ul>
+      <h3>Descritivos (não multiplicadores)</h3>
+      <p>Casca, madeira, rebrota, banco de sementes são descritivos. Não entram na fórmula de sobrevivência — apenas mostrados.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/amazonia_tracos_plantas.json" download>amazonia_tracos_plantas.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.2737/RDS-2020-0001" target="_blank" rel="noopener">USDA FTM <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 17 - CHUVA v5 -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">17 / 27</div>
+    <h1>Chuva v5</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · AUC 0.896 (P) · R² mm 0.363</span>
+  </div>
+  <p class="sub">45 equações simbólicas geradas pelo DataForge para prever P(chuva), mm e horas de chuva em D+1..D+15.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>P(chuva)</em> <span class="op">=</span> <span class="frac"><span class="num">1</span><span class="den">1 + <em>e</em><sup>−(<em>cal<sub>a</sub></em> · <em>coef</em> · <em>expr</em>(<em>x</em>) + <em>cal<sub>b</sub></em>)</sup></span></span></span>
+        <span class="line"><em>mm</em> <span class="op">=</span> max(0, <em>coef</em> · <em>expr</em>(<em>x</em>))<sup>2</sup></span>
+        <span class="line"><em>horas</em> <span class="op">=</span> max(0, <em>coef</em> · <em>expr</em>(<em>x</em>))<sup>2</sup></span>
+      </div>
+      <p><code>expr(x)</code> é expressão simbólica (sin/cos/sqrt/log) sobre 40 features climáticas.</p>
+      <h3>40 features</h3>
+      <p>umidade média/min/max (lags 0, 1, 3), orvalho, depressão, nuvem, ETo, chuva (lags 0-7), soma 3d/7d, flag de chuva, pressão, vento, radiação, amplitude, soil moisture, BLH, VPD, radiação direta/difusa, direção do vento (sin/cos), rajada, climatologia (p, mm, horas), dia do ano (sin/cos).</p>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>P(chuva)</b>: [0, 1]</li>
+        <li><b>mm</b>: [0, 250]</li>
+        <li><b>horas</b>: [0, 24]</li>
+        <li><b>Horizonte</b>: D+1 a D+15</li>
+        <li><b>Fallback de horas</b>: se faltar, P × horas_clima</li>
+      </ul>
+      <h3>Métricas</h3>
+      <div class="kv">
+        <b>P(chuva)</b><span>AUC 0.896</span>
+        <b>mm</b><span>R² treino 0.354 / CV 0.363</span>
+        <b>horas</b><span>R² treino 0.479 / CV 0.514</span>
+      </div>
+      <p>Fraco para mm — é a natureza. Só existe preditor melhor com radar em tempo real.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/chuva_v5.json" download>chuva_v5.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://power.larc.nasa.gov/data-access-viewer/" target="_blank" rel="noopener">NASA POWER <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 18 - FUMAÇA -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">18 / 27</div>
+    <h1>Mortalidade por fumaça</h1>
+    <span class="badge mid">🟠 MÉDIA · prior + dose física</span>
+  </div>
+  <p class="sub">Probabilidade de morte por inalação de fumaça. Prior por modo de movimento × dose física calculada.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo (dose-resposta de Chick)</h3>
+      <div class="eq multiline">
+        <span class="line"><em>dose</em> <span class="op">=</span> <em>sevP</em> · <em>areaSat</em> · <em>durSat</em></span>
+        <span class="line"><em>areaSat</em> <span class="op">=</span> <span class="frac"><span class="num"><em>A<sub>mancha</sub></em></span><span class="den"><em>A<sub>mancha</sub></em> + <em>ref<sub>área</sub></em></span></span></span>
+        <span class="line"><em>durSat</em> <span class="op">=</span> <span class="frac"><span class="num"><em>t<sub>resid</sub></em></span><span class="den"><em>t<sub>resid</sub></em> + <em>ref<sub>dur</sub></em></span></span></span>
+        <span class="line"><em>p<sub>morte</sub></em> <span class="op">=</span> 1 − <em>e</em><sup>−<em>sens<sub>MEC</sub></em> · <em>dose</em> · (1 − <em>escape</em>)</sup></span>
+      </div>
+      <p><b>ref_área</b> e <b>ref_dur</b> são medianas calculadas com todas as manchas reais.</p>
+    </div>
+    <div class="card">
+      <h3>Sensibilidade por MEC</h3>
+      <div class="kv">
+        <b>VOO</b><span>0.10</span>
+        <b>CURSORIAL</b><span>0.15</span>
+        <b>LENTO</b><span>0.15</span>
+        <b>ARBORICOLA</b><span>0.10</span>
+        <b>ABRIGO</b><span>0.10</span>
+        <b>FOSSORIAL</b><span>0.05</span>
+        <b>REFUGIO</b><span>0.05</span>
+        <b>AQUATICO</b><span>0.01</span>
+      </div>
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Dose</b>: [0, 1]</li>
+        <li><b>Resultado</b>: mortalidade direta ≤ 7% em fogo severo (Jolly 2021)</li>
+        <li><b>Aves</b>: mais suscetíveis — 100k-1M mortes documentadas (Kittelberger 2022)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.1111/gcb.16044" target="_blank" rel="noopener">Jolly 2021 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.5751/ACE-2339-170243" target="_blank" rel="noopener">Kittelberger 2022 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 19 - ESCAPE -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">19 / 27</div>
+    <h1>Escape combinado (fuga ∪ refúgio)</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · validado Jolly 2021</span>
+  </div>
+  <p class="sub">A probabilidade de escapar do fogo é a união de duas rotas alternativas: fuga ativa (FID × velocidade) ou refúgio estrutural.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>p<sub>FID</sub></em> <span class="op">=</span> <span class="frac"><span class="num">1</span><span class="den">1 + <em>e</em><sup>−[ln <em>FID</em> − ln(<em>FID<sub>ref</sub></em> · (1 + <em>sevGain</em> · <em>sevP</em>))] / <em>σ<sub>FID</sub></em></sup></span></span></span>
+        <span class="line"><em>p<sub>vel</sub></em> <span class="op">=</span> <span class="frac"><span class="num">1</span><span class="den">1 + <em>e</em><sup>−[ln <em>v</em> − ln <em>ROS</em>] / <em>σ<sub>vel</sub></em></sup></span></span></span>
+        <span class="line"><em>p<sub>ref</sub></em> <span class="op">=</span> <em>refúgio<sub>MEC</sub></em> · (1 − 0.5 · <em>sevP</em>)</span>
+        <span class="line"><em>p<sub>escape</sub></em> <span class="op">=</span> 1 − (1 − <em>p<sub>FID</sub></em> · <em>p<sub>vel</sub></em>) · (1 − <em>p<sub>ref</sub></em>)</span>
+      </div>
+      <h3>Parâmetros</h3>
+      <div class="kv">
+        <b>FID_ref</b><span>2.0 m (distância em que fuga tem 50%)</span>
+        <b>sevGain</b><span>1.5</span>
+        <b>σ_FID</b><span>0.6</span>
+        <b>σ_vel</b><span>0.64</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Refúgio por MEC</h3>
+      <div class="kv">
+        <b>FOSSORIAL</b><span>0.85</span>
+        <b>AQUATICO</b><span>0.85</span>
+        <b>REFUGIO</b><span>0.70</span>
+        <b>ABRIGO</b><span>0.55</span>
+        <b>ARBORICOLA</b><span>0.35</span>
+        <b>CURSORIAL</b><span>0.20</span>
+        <b>LENTO</b><span>0.10</span>
+        <b>VOO</b><span>0.05</span>
+      </div>
+      <h3>Por que a união (e não produto)</h3>
+      <p>Uma ave que voa não deve ser penalizada por ter baixo refúgio terrestre. Um tatu não deve depender de correr mais que a frente. As duas rotas são alternativas, não cumulativas.</p>
+      <p>Calibração: mortalidade direta total deve ficar ~3% em fogo leve e ~7% em severo (Jolly 2021).</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.1111/gcb.16044" target="_blank" rel="noopener">Jolly 2021 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 20 - HOLLING -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">20 / 27</div>
+    <h1>Predação — Holling tipo II</h1>
+    <span class="badge mid">🟠 MÉDIA · validado Wright 2009</span>
+  </div>
+  <p class="sub">Resposta funcional do predador: quanto mais presas, mais ele come — mas satura.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>f</em> <span class="op">=</span> <span class="frac"><span class="num"><em>N<sub>presas</sub></em></span><span class="den"><em>N<sub>presas</sub></em> + <em>K</em></span></span></span>
+        <span class="line"><em>kill<sub>ij</sub></em> <span class="op">=</span> <span class="frac"><span class="num"><em>BMR<sub>j</sub></em></span><span class="den">7 kJ/g · 1000 · <em>massa<sub>i</sub></em></span></span></span>
+        <span class="line"><em>pressão<sub>i</sub></em> <span class="op">=</span> <span class="op">Σ</span><sub>j</sub> <em>kill<sub>ij</sub></em> · <em>dens<sub>j</sub></em> · <em>f<sub>j</sub></em> · <em>trophic_scale</em> · <em>overlap</em> · <em>sel_norm</em></span>
+        <span class="line"><em>risco<sub>i</sub></em> <span class="op">=</span> 1 − <em>e</em><sup>−365 · <em>pressão<sub>i</sub></em> / <em>dens<sub>i</sub></em></sup></span>
+      </div>
+      <h3>Trophic scale (Lindeman)</h3>
+      <div class="eq">
+        <em>trophic_scale</em> <span class="op">=</span> 0.10 · <span class="frac"><span class="num"><em>preyMass</em></span><span class="den"><em>predMass</em></span></span>, cap [0.01, 1]
+      </div>
+      <p>Eficiência trófica de 10% impede que densidade prevista por traço gere pressão impossível.</p>
+    </div>
+    <div class="card">
+      <h3>Regras de domínio</h3>
+      <ul>
+        <li><b>Guilda 3 scavenger</b> (urubu): NÃO é predador ativo</li>
+        <li><b>Guilda 3 AQUATICO</b> (golfinho): não preda comunidade terrestre</li>
+        <li><b>Guilda 3 não é presa</b>: Inia não preda Sotalia</li>
+        <li><b>Sem presas na lista</b>: f = 1 (presença observada implica presas disponíveis)</li>
+        <li><b>Seletividade log-normal</b>: pico em presas ~10% da massa do predador</li>
+        <li><b>Normalização</b>: por max(1, soma), não pela soma — evita 100% em uma presa</li>
+      </ul>
+      <h3>Validação</h3>
+      <p>Wright et al. 2009: taxa de predação em primatas neotropicais ~6.7% ao ano. Limiar de risco 0.60 evita saturação em 97%.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.4039/Ent91385-7" target="_blank" rel="noopener">Holling 1959 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.2307/1930126" target="_blank" rel="noopener">Lindeman 1942 <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1111/j.1469-1795.2009.00243.x" target="_blank" rel="noopener">Wright 2009 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 21 - BEVERTON-HOLT -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">21 / 27</div>
+    <h1>Projeção populacional (Beverton-Holt)</h1>
+    <span class="badge mid">🟠 MÉDIA · mecanístico</span>
+  </div>
+  <p class="sub">Equação discreta de crescimento com teto de capacidade. Usada para plantas e não-mamíferos.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>N</em>(<em>t</em>+1) <span class="op">=</span> <span class="frac"><span class="num"><em>N</em>(<em>t</em>) · (1 + <em>net</em>)</span><span class="den">1 + <em>r</em> · <em>N</em>(<em>t</em>) / <em>K<sub>rel</sub></em></span></span></span>
+        <span class="line"><em>net</em> <span class="op">=</span> <em>r</em> − <em>predação</em> − <em>allee</em> − <em>plantStress</em></span>
+      </div>
+      <p><b>r</b> = taxa intrínseca de crescimento (depende de massa, clima, ninhada)</p>
+      <p><b>K_rel</b> = K_eff / K0 (capacidade ajustada / capacidade observada)</p>
+    </div>
+    <div class="card">
+      <h3>Regras</h3>
+      <ul>
+        <li><b>Allee</b>: se N/K &lt; 0.30, penalidade <code>0.15·(1−nK/0.30)</code></li>
+        <li><b>MVD</b>: se <code>min(N·K0abs, Kabs) &lt; mvd</code>, força queda ≥ 55%/ano (vórtice)</li>
+        <li><b>Planta</b>: r = 0.10 (pioneira ×1.15, clímax ×0.70)</li>
+        <li><b>Animal</b>: r dependente de massa e ninhada</li>
+        <li><b>Extinção</b>: se N &lt; 1% de K_rel → N = 0 (irreversível)</li>
+      </ul>
+      <h3>Limitação</h3>
+      <p>Não é um censo. É uma trajetória plausível. Para mamíferos, o IPM (próximo slide) substitui.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.1007/978-94-011-2106-4" target="_blank" rel="noopener">Beverton &amp; Holt 1957 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 22 - MARKOV -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">22 / 27</div>
+    <h1>Sucessão pós-fogo (Markov)</h1>
+    <span class="badge mid">🟠 MÉDIA · mecanístico</span>
+  </div>
+  <p class="sub">Cadeia de 3 estados (solo exposto → regeneração → maduro) que modula a comida disponível nos 10 anos.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>dist</em>(0) <span class="op">=</span> [1, 0, 0] se severo, senão [0, 1, 0]</span>
+        <span class="line"><em>dist</em>(<em>t</em>+1) <span class="op">=</span> <em>dist</em>(<em>t</em>) · <strong>P</strong>   (3×3)</span>
+        <span class="line"><em>food</em>(<em>t</em>) <span class="op">=</span> <em>dist</em>(<em>t</em>)<sub>0</sub> · 0.15 + <em>dist</em>(<em>t</em>)<sub>1</sub> · 0.55 + <em>dist</em>(<em>t</em>)<sub>2</sub> · 1.00</span>
+      </div>
+      <h3>Transições por bioma</h3>
+      <p><code>AMZ.modelos.markov.transicoes[tipo].P</code> (3×3). Fallback: recuperação linear por <code>recuperacao_vegetal_anos[tipo]</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Estados</b>: solo exposto (0), regeneração (1), maduro (2)</li>
+        <li><b>Comida</b>: 0.15 / 0.55 / 1.00</li>
+        <li><b>Fogo inicial</b>: severo → solo exposto; simples → regeneração</li>
+        <li><b>Sem fogo imposto depois</b>: o Markov só recupera, não re-queima</li>
+      </ul>
+      <h3>Uso</h3>
+      <p>Multiplica o K_eff ao longo do tempo. A vegetação recupera — sem isso, aves ficariam com 6% de K durante os 10 anos e cairiam 95% após fogo severo.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://en.wikipedia.org/wiki/Markov_chain" target="_blank" rel="noopener">Markov 1906 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 23 - IPM -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">23 / 27</div>
+    <h1>IPM — matriz de projeção</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · validado por persistência 97%</span>
+  </div>
+  <p class="sub">Modelo de projeção populacional com 5 classes de tamanho. Usado para mamíferos.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Matriz de Lefkovitch (5×5)</h3>
+      <div class="eq multiline">
+        <span class="line"><strong>A</strong>[<em>i</em>][<em>i</em>]   <span class="op">=</span> <em>s<sub>i</sub></em> · (1 − <em>g<sub>i</sub></em>)      # fica na classe</span>
+        <span class="line"><strong>A</strong>[<em>i</em>+1][<em>i</em>] <span class="op">=</span> <em>s<sub>i</sub></em> · <em>g<sub>i</sub></em>            # cresce para próxima</span>
+        <span class="line"><strong>A</strong>[0][<em>n</em>−1] <span class="op">=</span> <em>f</em>                    # reprodução do adulto</span>
+        <span class="line"><em>λ</em> <span class="op">=</span> autovalor dominante de <strong>A</strong></span>
+      </div>
+      <h3>Taxas</h3>
+      <ul>
+        <li><b>s<sub>i</sub></b>: <code>exp(−1/(long × (0.4+0.6·z))) × riskFactor</code></li>
+        <li><b>g<sub>i</sub></b>: progressão por classe; se fastMature, g = 1 (pula direto)</li>
+        <li><b>f</b>: <code>(offspring/ibi) × foodFactor</code>, cap 8 (12 VOO)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Correções</h3>
+      <ul>
+        <li><b>fastMature</b>: mat ≤ 1.5 ano (≤ 2.0 VOO) → pula classes. Sem isso, 166 morcegos iam a extinção por artefato</li>
+        <li><b>riskFactor</b>: predação explícita só na origem/migrante. Residente usa K0 (já inclui predação de fundo)</li>
+        <li><b>Beverton-Holt explícito</b>: <code>N/(1 + max(0, λ−1)·N/K_rel)</code></li>
+        <li><b>Extinção</b>: se N &lt; 1% de N0 → 0</li>
+      </ul>
+      <h3>Validação</h3>
+      <p>λ mediano 1.204 na validação completa. Persistência 97% (926/955). Extintos em ≤3 anos: 0.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://doi.org/10.2307/2528348" target="_blank" rel="noopener">Lefkovitch 1965 <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 24 - ESTRESSE -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">24 / 27</div>
+    <h1>Estresse climático</h1>
+    <span class="badge mid">🟠 MÉDIA · mecanístico</span>
+  </div>
+  <p class="sub">Custo fisiológico de um ano extremo. Usa anomalia em relação à climatologia local (não Topt absoluto).</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>tempSuit</em> <span class="op">=</span> <em>e</em><sup>−max(0, <em>T<sub>anom</sub></em> − <em>ref<sub>T</sub></em>) / <em>scale<sub>T</sub></em></sup></span>
+        <span class="line"><em>vpdSuit</em> <span class="op">=</span> <em>e</em><sup>−max(0, <em>VPD<sub>anom</sub></em> − <em>ref<sub>VPD</sub></em>) / <em>scale<sub>VPD</sub></em></sup></span>
+        <span class="line"><em>droughtSuit</em> <span class="op">=</span> <span class="frac"><span class="num">1</span><span class="den">1 + max(0, <em>def<sub>anom</sub></em> − <em>ref<sub>def</sub></em>) / <em>scale<sub>def</sub></em></span></span></span>
+        <span class="line"><em>climateSuit</em> <span class="op">=</span> clip(<em>tempSuit</em> · <em>vpdSuit</em> · <em>droughtSuit</em>, 0.30, 1)</span>
+      </div>
+      <h3>Parâmetros</h3>
+      <div class="kv">
+        <b>ref_T</b><span>1.429 °C (p90 anomalia)</span>
+        <b>scale_T</b><span>1.576 °C (p90−p50)</span>
+        <b>ref_VPD</b><span>0.406 kPa</span>
+        <b>scale_VPD</b><span>0.426 kPa</span>
+        <b>ref_def</b><span>98.7 mm</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Piso por fator</b>: 0.40 (não zera em uma anomalia isolada)</li>
+        <li><b>Piso no produto</b>: 0.30 (clima não pode zerar K)</li>
+        <li><b>Aquático</b>: temp e vpd = 1 (só seca fluvial entra)</li>
+        <li><b>Por quê anomalia</b>: Topt absoluto zerava espécies observadas na Amazônia com Topt temperado (Canis lupus com 2% de adequação)</li>
+      </ul>
+      <h3>Uso</h3>
+      <p>Multiplica K_eff. Anos normais (anomalia &lt; p90) mantêm climateSuit = 1 e K_eff = K0.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/amazonia_clima.json" download>amazonia_clima.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://power.larc.nasa.gov/data-access-viewer/" target="_blank" rel="noopener">NASA POWER <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 25 - K EFETIVO -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">25 / 27</div>
+    <h1>K efetivo (capacidade de suporte ajustada)</h1>
+    <span class="badge wa">🟡 MÉDIA-ALTA · validado por persistência 97%</span>
+  </div>
+  <p class="sub">Combina densidade observada, competição, alimento e clima para determinar quantos indivíduos a mancha suporta.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Modelo</h3>
+      <div class="eq multiline">
+        <span class="line"><em>K<sub>eff</sub></em> <span class="op">=</span> <span class="frac"><span class="num"><em>K</em><sub>0</sub> · <em>food</em> · <em>climateFactor</em></span><span class="den">1 + <em>C<sub>inter_excess</sub></em></span></span></span>
+        <span class="line"><em>climateFactor</em> <span class="op">=</span> max(0.55, <em>climateSuit</em>)</span>
+        <span class="line"><em>C<sub>inter_excess</sub></em> <span class="op">=</span> max(0, <em>C<sub>inter</sub></em> − <em>medianReino</em>)</span>
+      </div>
+      <h3>Componentes</h3>
+      <ul>
+        <li><b>K0</b>: densidade observada PanTHERIA/GBIF (ind/km²)</li>
+        <li><b>food</b>: Markov pós-fogo (ou 1 se aquático)</li>
+        <li><b>climateSuit</b>: estresse climático</li>
+        <li><b>C_inter</b>: sobreposição de nicho × densidade relativa</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Limiares</h3>
+      <ul>
+        <li><b>Piso climateFactor</b>: 0.55 — El Niño não pode reduzir K abaixo de 55% do observado</li>
+        <li><b>K0 observado já inclui clima</b>: um ano normal não desconta; só anomalia desconta</li>
+        <li><b>Competição por reino</b>: golfinho não compete com árvore</li>
+        <li><b>C_inter_excess</b>: só o que passa da mediana DO REINO reduz K</li>
+      </ul>
+      <h3>Por que mediana do reino</h3>
+      <p>K0 já embute a competição média do local. Usar C_inter absoluto em 1/(1+C) reduziria K para ~50% em mancha intacta.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Dados (baixar)</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+    </div>
+    <div>
+      <h4>Fonte original</h4>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">PanTHERIA <span class="ext">↗</span></a>
+      <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 26 - FONTES COMPLETAS -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">26 / 27</div>
+    <h1>Fontes de dados (índice completo)</h1>
+  </div>
+  <p class="sub">Baixar dos nossos arquivos (verde) + fonte original onde o dado foi obtido (azul).</p>
+
+  <div class="full-sources">
+    <div class="src">
+      <h4>PanTHERIA 1.0</h4>
+      <small>Mamíferos: BMR, densidade, longevidade, maturidade, IBI, ninhada, home range, gestação, desmame.</small>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/pantheria.txt" download>pantheria.txt</a>
+      <a href="https://esapubs.org/archive/ecol/E090/184/PanTHERIA_1-0_WR05_Aug2008.txt" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+      <a href="https://ndownloader.figshare.com/files/5604752" target="_blank" rel="noopener">figshare <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>Bulla et al. 2016 (FID)</h4>
+      <small>Fuga de iniciação em aves — base do FID v2.</small>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="data/raw/bulla_fid.txt" download>bulla_fid.txt</a>
+      <a href="https://raw.githubusercontent.com/MartinBulla/avian_FID_covid/main/Data/data.txt" target="_blank" rel="noopener">Dataset <span class="ext">↗</span></a>
+      <a href="https://doi.org/10.1038/nature20563" target="_blank" rel="noopener">Paper <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>AVONET 2022</h4>
+      <small>Traços de aves: asa, cauda, tarso, bico, HWI, habitat, migração.</small>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a href="https://doi.org/10.1111/ele.13898" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>GBIF</h4>
+      <small>Ocorrências por localidade — 1608 espécies em 51 locais.</small>
+      <a class="loc" href="data/amazonia_especies.json" download>amazonia_especies.json</a>
+      <a class="loc" href="data/amazonia_locais.json" download>amazonia_locais.json</a>
+      <a href="https://www.gbif.org/" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+      <a href="https://api.gbif.org/v1/" target="_blank" rel="noopener">API <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>INPE AQ1KM</h4>
+      <small>Área queimada mensal por bioma e por UF (2010-2024).</small>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a href="https://terrabrasilis.dpi.inpe.br/queimadas/aq1km/" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>NASA POWER</h4>
+      <small>Clima diário 2010-2024: chuva, ETo, T, UR, VPD, vento, radiação.</small>
+      <a class="loc" href="data/amazonia_clima.json" download>amazonia_clima.json</a>
+      <a class="loc" href="data/chuva_v5.json" download>chuva_v5.json</a>
+      <a href="https://power.larc.nasa.gov/data-access-viewer/" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>Santini et al. 2013</h4>
+      <small>Dispersão de mamíferos — equações max e mediana.</small>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a href="https://doi.org/10.4404/hystrix-24.2-8746" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>USDA FTM</h4>
+      <small>Mortalidade de árvores ao fogo (DBH + CVS).</small>
+      <a class="loc" href="data/amazonia_tracos_plantas.json" download>amazonia_tracos_plantas.json</a>
+      <a href="https://doi.org/10.2737/RDS-2020-0001" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>Rothermel 1972</h4>
+      <small>Propagação de fogo — base do modelo de espalhamento.</small>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a href="https://doi.org/10.2737/INT-RP-115" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>Jolly et al. 2021</h4>
+      <small>Mortalidade direta de fauna em incêndios (~3-7%). Calibração do escape.</small>
+      <a href="https://doi.org/10.1111/gcb.16044" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>Kittelberger et al. 2022</h4>
+      <small>Mortandade de aves por fumaça (100k-1M). Sensibilidade de fumaça.</small>
+      <a href="https://doi.org/10.5751/ACE-2339-170243" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+
+    <div class="src">
+      <h4>Wright et al. 2009</h4>
+      <small>Taxa de predação em primatas neotropicais (~6.7%/ano).</small>
+      <a href="https://doi.org/10.1111/j.1469-1795.2009.00243.x" target="_blank" rel="noopener">Original <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 27 - FINAL -->
+<section class="slide">
+  <div class="slide-head">
+    <div class="slide-num">27 / 27</div>
+    <h1>Limitações e leitura correta</h1>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>O que o sistema NÃO faz</h3>
+      <ul>
+        <li><b>Não prevê censo</b>: é ordem de grandeza. 23% vs 27% de mortalidade são indistinguíveis no modelo.</li>
+        <li><b>Não substitui campo</b>: nenhum destes números foi medido na Amazônia pós-fogo.</li>
+        <li><b>Não detecta eventos raros</b>: 29 espécies extintas em 10 anos é limite de resolução.</li>
+        <li><b>Não prevê severidade futura</b>: o modelo satura nos meses de pico (é o real, não bug).</li>
+        <li><b>Não valida a camada v4</b>: “elo forte” e “declínio” vêm de 18 estudos de invasão e são risco relativo de triagem, não previsão para a Amazônia pós-fogo.</li>
+        <li><b>Não mede dieta</b>: a página da cadeia trófica infere predação, herbivoria e competição de massa, guilda, hábitat, ordem e sobreposição de nicho. Não há estômago, fezes ou rede observada por par.</li>
+        <li><b>Elo v4 não é teia completa</b>: no grafo, as setas v4 saem apenas de chegadas para residentes e mostram no máximo N residentes por chegada (padrão 16). É uma triagem de risco, não a dieta da chegada; pares sem predação/herbivoria inferida também podem aparecer como impacto v4.</li>
+        <li><b>Não mede chegada</b>: o alcance máximo é um prior corpo-massa (Santini 2013 em mamíferos; prior cross-taxon nos demais). “Saiu com X% de chance” é probabilidade do modelo, não frequência observada.</li>
+        <li><b>Não aplica fogo na chegada</b>: migrantes chegam depois do fogo inicial; o K pós-chegada responde só à interação na mancha destino. K pode subir se a chegada for presa nova para uma residente predadora, ou cair por competição, predação e herbivoria.</li>
+        <li><b>Dados ausentes</b>: massa e nível trófico têm lacunas; quando faltam, usamos prior corpo-massa ou mediana de imputação. Não há peixes, insetos ou zooplâncton no catálogo atual.</li>
+      </ul>
+      <h3>O que o sistema faz bem</h3>
+      <ul>
+        <li>Ordem qualitativa: ave escapa mais que preguiça; golfinho sobrevive mais que tatu; anfíbio tem ninhada maior que psitacídeo.</li>
+        <li>Direção dos efeitos: mais seca → mais fogo → menos sobrevivência.</li>
+        <li>Comparação entre manchas: qual localidade é mais vulnerável.</li>
+        <li>Separa “saiu, mas não chegou” (rota maior que o alcance máximo) de “saiu com X% de chance” (rota possível, chegada probabilística).</li>
+        <li>Mostra o efeito líquido da chegada no K: alimento novo pode aumentar; competição, predação e herbivoria podem reduzir.</li>
+        <li>Na cadeia trófica, separa a mancha de origem da mancha de chegada e mantém a pirâmide só com residentes + migrantes do destino; as chegadas têm anel pulsante para não se perderem na teia.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Regra de leitura</h3>
+      <p>Confiança ≥ 85% (🟢): pode citar o número.</p>
+      <p>Confiança 70–85% (🟡): use para ordenar opções, não para afirmar valores.</p>
+      <p>Confiança 55–70% (🟠): use só para comparação relativa ("A &gt; B"), nunca o valor absoluto.</p>
+      <p>Confiança &lt; 55% (🔴/⚫): descritivo; não use para decisão.</p>
+      <h3>Nenhum modelo é matematicamente inovador</h3>
+      <p>Todos são variantes de leis clássicas (Kleiber 1932, Damuth 1981, Blueweiss 1978, Read &amp; Harvey 1989, Speakman 2005, Holling 1959, Beverton-Holt 1957, Markov 1906, Lefkovitch 1965, Bulla 2016, Santini 2013, FTM USDA, Rothermel 1972).</p>
+      <p>A contribuição é <b>integração</b> — 7 fontes, 9 famílias de modelos, 51 localidades, 1608 espécies, projeção 10 anos em navegador.</p>
+    </div>
+  </div>
+  <div class="slide-foot">
+    <div>
+      <h4>Documentação dos modelos</h4>
+      <a class="loc" href="data/amazonia_modelos.json" download>amazonia_modelos.json</a>
+      <a class="loc" href="assets/js/amazonia.js" download>amazonia.js (código)</a>
+    </div>
+    <div>
+      <h4>Voltar ao início</h4>
+      <a href="#1">Capa <span class="ext">↗</span></a>
+      <a href="#2">Índice <span class="ext">↗</span></a>
+      <a href="#26">Fontes <span class="ext">↗</span></a>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev" title="Anterior">←</button>
+  <div class="count"><span id="cur">1</span> / <span id="tot">27</span></div>
+  <button id="next" title="Próximo">→</button>
+</div>
+
+<div class="hint"><kbd>←</kbd> <kbd>→</kbd> navegar · <kbd>Home</kbd> início · <kbd>End</kbd> fim</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+  var prog = document.getElementById('prog');
+  var curEl = document.getElementById('cur');
+  var totEl = document.getElementById('tot');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  totEl.textContent = total;
+
+  function show(i, updateHash) {
+    if (i < 0) i = 0;
+    if (i > total - 1) i = total - 1;
+    cur = i;
+    slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    prog.style.width = ((i + 1) / total * 100) + '%';
+    curEl.textContent = i + 1;
+    prevBtn.disabled = (i === 0);
+    nextBtn.disabled = (i === total - 1);
+    var active = slides[i];
+    if (active) active.scrollTop = 0;
+    if (updateHash !== false) {
+      try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) { location.hash = i + 1; }
+    }
+  }
+
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault(); show(cur + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); show(cur - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); show(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); show(total - 1);
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var n = parseInt(a.getAttribute('href').slice(1), 10);
+    if (Number.isFinite(n) && n >= 1 && n <= total) {
+      e.preventDefault();
+      show(n - 1);
+    }
+  });
+
+  var initial = parseInt((location.hash || '').replace('#', ''), 10);
+  show(Number.isFinite(initial) && initial >= 1 && initial <= total ? initial - 1 : 0, false);
+})();
+</script>
+
+</body>
+</html>

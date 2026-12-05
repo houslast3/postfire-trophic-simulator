@@ -1,0 +1,34 @@
+# ---- ambiente de edição / anexos ----
+.freebuff/
+.cloud-attachments/
+.tmp_assets/
+
+# ---- backup compactado do app (histórico de versões, 10 MB) ----
+fogo.zip
+
+# ---- histórico interno do assistente que gerou o app ----
+sistema/.aiagent_history/
+sistema/.aiagent_db.json
+
+# ---- artefatos de compilação LaTeX ----
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/*.toc
+paper/build.log
+
+# ---- Python / Node ----
+__pycache__/
+*.py[cod]
+node_modules/
+diagnosticos/
+
+# ---- sistema operacional ----
+.DS_Store
+Thumbs.db
+desktop.ini

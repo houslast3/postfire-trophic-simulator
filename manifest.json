@@ -1,0 +1,15 @@
+{
+  "name": "Sistema Fogo — Gêmeo Digital v5",
+  "short_name": "Fogo",
+  "description": "Simulador de impacto do fogo em fauna e flora (Brasil). Catálogo real de 16.708 espécies + árvores/plantas complementares via IA com fonte.",
+  "start_url": "./index.php",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080b14",
+  "theme_color": "#1f6feb",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%231f6feb'/><text x='50%' y='58%' font-size='280' text-anchor='middle' fill='white' font-family='sans-serif'>🔥</text></svg>", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

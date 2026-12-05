@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cadeia trófica">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B8%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<title>Cadeia trófica — Fogo Amazônia</title>
+<link rel="stylesheet" href="assets/css/style.css?v=50">
+<link rel="stylesheet" href="assets/css/trophic.css?v=6">
+</head>
+<body class="tw-body">
+<header class="tw-header">
+  <div class="tw-brand"><span aria-hidden="true">🕸️</span> Cadeia trófica <small id="twContext">carregando…</small></div>
+  <a class="tw-back" href="index.php">← Voltar ao simulador</a>
+</header>
+
+<main class="tw-layout">
+  <aside class="tw-side" aria-label="Filtros e ranking">
+    <section class="tw-card tw-card-arrival">
+      <h2>Chegantes na tela</h2>
+      <label class="tw-select">Métrica do filtro
+        <select id="twArrivalMetric">
+          <option value="reach" selected>P(chegar)</option>
+          <option value="cond">P(chegar | saiu)</option>
+        </select>
+      </label>
+      <label class="tw-range">P ≥ <input id="twArrivalMin" type="range" min="0" max="1" step="0.01" value="0"><output id="twArrivalVal">0%</output></label>
+      <div class="tw-actions">
+        <button id="twArrivalAll" type="button" title="Zerar o limiar e mostrar todos os chegantes">Mostrar todos</button>
+        <button id="twArrivalHalf" type="button" title="Só chegantes com P(chegar) ≥ 50%">≥ 50%</button>
+      </div>
+      <div class="tw-no-links">Filtro <b>só de tela</b>: nada é recalculado nem removido do payload. Abaixo do valor, a espécie sai da teia, da lista <b>Quem chega</b> e dos elos v4 — e reaparece assim que o slider desce. Um nó que também é residente continua no grafo, sem o anel de chegada. O <b>P(chegar)</b> incondicional é sempre baixo (inclui a chance de sair); troque a métrica para <b>P(chegar | saiu)</b> para usar limiares de 50%, 60%...</div>
+    </section>
+
+    <section class="tw-card">
+      <h2>Filtros de relação</h2>
+      <label class="tw-check"><input id="twPred" type="checkbox" checked> Predação</label>
+      <label class="tw-range">Força mín. <input id="twPredMin" type="range" min="0" max="1" step="0.02" value="0.08"><output id="twPredVal">0,08</output></label>
+
+      <label class="tw-check"><input id="twHerb" type="checkbox" checked> Herbivoria</label>
+      <label class="tw-range">Força mín. <input id="twHerbMin" type="range" min="0" max="1" step="0.02" value="0.20"><output id="twHerbVal">0,20</output></label>
+
+      <label class="tw-check"><input id="twComp" type="checkbox"> Competição</label>
+      <label class="tw-range">Sobreposição mín. <input id="twCompMin" type="range" min="0" max="1" step="0.02" value="0.30"><output id="twCompVal">0,30</output></label>
+
+      <label class="tw-check"><input id="twElo" type="checkbox"> Elo v4 (só chegadas → residentes)</label>
+      <label class="tw-range">P(elo/impacto) mín. <input id="twEloMin" type="range" min="0" max="1" step="0.02" value="0.50"><output id="twEloVal">0,50</output></label>
+      <label class="tw-select">Indicador v4
+        <select id="twV4Metric">
+          <option value="link">P(elo forte)</option>
+          <option value="neg">P(declínio)</option>
+          <option value="impact">Impacto (máx.)</option>
+        </select>
+      </label>
+      <label class="tw-select">Residentes por chegada
+        <select id="twV4Top">
+          <option value="8">8</option>
+          <option value="16" selected>16</option>
+          <option value="32">32</option>
+        </select>
+      </label>
+      <label class="tw-check"><input id="twV4Trophic" type="checkbox"> Só pares com predação/herbivoria</label>
+      <label class="tw-check"><input id="twArrivalsOnly" type="checkbox"> Só chegadas + residentes afetados</label>
+      <label class="tw-select">Tamanho do nó
+        <select id="twSizeBy">
+          <option value="auto">Automático (massa/grau)</option>
+          <option value="v4">Elo v4</option>
+          <option value="neg">Declínio v4</option>
+          <option value="reach">P(chegar)</option>
+          <option value="K">K pós</option>
+        </select>
+      </label>
+
+      <label class="tw-check"><input id="twConnected" type="checkbox"> Mostrar só espécies conectadas</label>
+      <div class="tw-actions">
+        <button id="twReset" type="button" title="Voltar à pirâmide trófica">Pirâmide</button>
+        <button id="twClear" type="button">Limpar seleção</button>
+      </div>
+      <label class="tw-search">Buscar <input id="twSearch" type="search" placeholder="nome, grupo, guilda…"></label>
+    </section>
+
+    <section class="tw-card">
+      <h2>Manchas</h2>
+      <div id="twPatchInfo" class="tw-patch-info"></div>
+    </section>
+
+    <section class="tw-card">
+      <h2>Topo da cadeia</h2>
+      <div id="twTopPredators" class="tw-rank"></div>
+    </section>
+
+    <section class="tw-card">
+      <h2>Quem chega <span id="twArrivalCount"></span></h2>
+      <div id="twArrivals" class="tw-rank"></div>
+    </section>
+
+    <section class="tw-card tw-legend">
+      <h2>Legenda</h2>
+      <div><span class="tw-line pred"></span> predação (quem come quem)</div>
+      <div><span class="tw-line herb"></span> herbivoria (animal → planta)</div>
+      <div><span class="tw-line comp"></span> competição (sem seta)</div>
+      <div><span class="tw-line elo"></span> elo v4 (triagem de invasão)</div>
+      <div class="tw-legend-note">Cores dos nós: Aves, Mammalia, Plantae, Reptilia, Amphibia. Anel tracejado <b>pulsante</b> = chegada (migrante); anel duplo = residente + migrante. A lista <b>Quem chega</b> mostra P(chegar) e P(estabelecer). O slider <b>Chegantes na tela</b> esconde da teia as chegadas abaixo do valor escolhido — é só exibição: desça o slider e elas voltam.<br><br>Sem seleção, a organização é uma <b>pirâmide trófica</b> (produtores na base, carnívoros no topo) com linhas finas. Clique em um nó para destacar as 8 ligações mais fortes. Arraste o fundo para deslocar; use +/− ou a roda para zoom.<br><br>Com <b>Elo v4</b>, as setas saem <b>somente de chegadas para residentes</b>; cada chegada mostra no máximo N residentes (fortes no indicador escolhido). O tamanho dos nós segue P(elo), declínio, P(chegar) ou K conforme o filtro. A pirâmide é sempre a <b>mancha de chegada</b>; a origem aparece no card <b>Manchas</b> apenas como contexto.</div>
+    </section>
+
+    <section class="tw-card tw-note">
+      <h2>O que os dados permitem</h2>
+      <p>As setas são <b>índices mecanísticos inferidos</b> de massa, guilda, hábitat, ordem e sobreposição de nicho — não dieta observada. Plantas não têm estômago: a herbivoria é uma sobreposição de hábitat com herbívoros, não consumo medido.</p>
+      <p>O <b>elo v4</b> usa os modelos de triagem de invasão (18 estudos) e não altera K_eff, IPM, status mecanístico ou a projeção. A transferência para a Amazônia pós-fogo não foi validada.</p>
+      <p>Massa e nível trófico têm valores ausentes; quando faltam, o modelo usa prior corpo-massa ou mediana de imputação. Não há peixes, insetos ou zooplâncton no catálogo atual.</p>
+    </section>
+  </aside>
+
+  <section class="tw-main" aria-label="Grafo trófico">
+    <div class="tw-toolbar">
+      <div><b id="twCounts">—</b></div>
+      <div id="twActiveFilters" class="tw-active-filters"></div>
+    </div>
+    <div id="twGraph" class="tw-graph">
+      <svg id="twSvg" role="img" aria-label="Grafo interativo da cadeia trófica" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="tw-zoom" role="group" aria-label="Controle de zoom">
+        <button id="twZoomOut" type="button" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+        <span id="twZoomVal" aria-live="polite">100%</span>
+        <button id="twZoomIn" type="button" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+        <button id="twZoomReset" type="button" title="Ajustar à tela">Ajustar</button>
+      </div>
+      <div id="twTooltip" class="tw-tooltip" hidden></div>
+      <div id="twLoading" class="tw-loading">Carregando dados…</div>
+    </div>
+  </section>
+
+  <aside id="twDetail" class="tw-detail" aria-live="polite">
+    <div class="tw-empty">Clique em uma espécie para ver quem ela preda, quem a preda, o que consome e os gráficos de força.</div>
+  </aside>
+</main>
+
+<script src="assets/js/invasion_v4.js"></script>
+<script src="assets/js/trophic_web.js?v=9"></script>
+</body>
+</html>
